@@ -1,29 +1,47 @@
 package com.tobie.mesJeux.configuration;
 
-import java.security.Key;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
+import java.security.PublicKey;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-// import java.security.PrivateKey;
 import java.util.function.Function;
 
 import org.springframework.security.core.userdetails.UserDetails;
-
-// import javax.crypto.SecretKey;
 
 import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
-// import io.jsonwebtoken.security.PrivateKeyBuilder;
 
 @Service
 public class JwtService {
 
-    private static final String SECRET_KEY = "26c23538e8eb291d6056bac190d542057a0fe077606c398a143429891edeb151";
+    private final KeyPair keyPair;
+
+    private final PrivateKey privateKey;
+
+    private final PublicKey publicKey;
+
+    public JwtService() {
+        try {
+            this.keyPair = generateRsaKeyPair(2048);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("Erreur lors de la génération des clés RSA", e);
+        }
+        this.privateKey = keyPair.getPrivate();
+        this.publicKey = keyPair.getPublic();
+    }
+
+    public static KeyPair generateRsaKeyPair(int keySize) throws NoSuchAlgorithmException {
+        KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
+        keyPairGenerator.initialize(keySize);
+        return keyPairGenerator.generateKeyPair();
+    }
+    
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -40,18 +58,10 @@ public class JwtService {
 
     public String generateToken(Map<String, Object> extraClaims, UserDetails userDetails){
         return Jwts.builder()
-                // .claims()
-                    // .audience()
-                    // .expiration()
-                    // .id()
-                    // .issuedAt()
-                    // .issuer()
-                    // .and()
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + 1000 *60 * 24))
-                // .and()
-                .signWith(getSignInKey(), SignatureAlgorithm.HS256)
+                .signWith(privateKey)
                 .compact();
     }
 
@@ -73,27 +83,10 @@ public class JwtService {
     private Claims extractAllClaims(String token){
         return Jwts
             .parser()
-            .setSigningKey(getSignInKey())
+            .verifyWith(publicKey)
             .build()
-            .parseClaimsJws(token)
-            .getBody();
-        // return Jwts
-        //     .parser()
-        //     .verifyWith(getSignInKey())
-        //     .build()
-        //     .parseClaimsJws(token)
-        //     .getBody();
+            .parseSignedClaims(token)
+            .getPayload();
     }
-
-    private Key getSignInKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
-        return Keys.hmacShaKeyFor(keyBytes);
-    }
-
-    // private SecretKey getSignInKey() {
-    //     byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
-    //     SecretKey secretKey = Keys.hmacShaKeyFor(keyBytes);
-    //     return secretKey;
-    // }
 
 }
