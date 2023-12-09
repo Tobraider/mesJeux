@@ -26,6 +26,9 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
     
     public AuthenticationResponse register(AuthenticationRequest request) {
+        if(repository.existsById(request.getUsername())){
+            return null;
+        }
         var user = User.builder()
             .username(request.getUsername())
             .password(passwordEncoder.encode(request.getPassword()))

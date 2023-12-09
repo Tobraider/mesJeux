@@ -1,5 +1,8 @@
 package com.tobie.mesJeux.controllers;
 
+import java.util.Collections;
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,11 +28,17 @@ public class ApplicationController {
     private final AuthenticationService service;
 
     @PostMapping("/signup")
-    public ResponseEntity<AuthenticationResponse> register(@RequestBody AuthenticationRequest request){
-        return ResponseEntity.ok(service.register(request));
+    public ResponseEntity<Object> register(@RequestBody AuthenticationRequest request){
+        AuthenticationResponse response = service.register(request);
+        if (response == null){
+            Map<String, String> errorResponse = Collections.singletonMap("error", "username deja pris");
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+        return ResponseEntity.ok(response);
     }
+
     @PostMapping("/login")
-    public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody AuthenticationRequest request){
+    public ResponseEntity<Object> authenticate(@RequestBody AuthenticationRequest request){
         return ResponseEntity.ok(service.authenticate(request));
     }
 
