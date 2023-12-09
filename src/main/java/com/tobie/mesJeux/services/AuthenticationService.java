@@ -39,6 +39,8 @@ public class AuthenticationService {
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
             .token(jwtToken)
+            .username(user.getUsername())
+            .chackra_profile(user.getChackra_profile())
             .build();
     }
 
@@ -48,6 +50,8 @@ public class AuthenticationService {
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
             .token(jwtToken)
+            .username(user.getUsername())
+            .chackra_profile(user.getChackra_profile())
             .build();
     }
 

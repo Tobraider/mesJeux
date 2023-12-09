@@ -13,17 +13,12 @@ import com.tobie.mesJeux.models.AuthenticationRequest;
 import com.tobie.mesJeux.models.AuthenticationResponse;
 import com.tobie.mesJeux.services.AuthenticationService;
 
-// import com.tobie.mesJeux.models.User;
-// import com.tobie.mesJeux.services.UserService;
-
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class ApplicationController {
-
-    // private final UserService userService;
 
     private final AuthenticationService service;
 
@@ -41,12 +36,5 @@ public class ApplicationController {
     public ResponseEntity<Object> authenticate(@RequestBody AuthenticationRequest request){
         return ResponseEntity.ok(service.authenticate(request));
     }
-
-    // @PostMapping("/signup")
-    // public String setUser(@RequestBody User newUser){
-    //     System.out.println(newUser);
-    //     User user = userService.saveUser(newUser);
-    //     return "";
-    // }
 
 }
