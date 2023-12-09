@@ -1,0 +1,11 @@
+spring:
+  data:
+    mongodb:
+      username: root
+      password: example
+      host: localhost
+      port: 27017
+      database: mesjeux_app
+      authentication-database: admin
+server:
+  port: 8080

@@ -1,0 +1,228 @@
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (mmap) failed to map 536870912 bytes for G1 virtual space
+# Possible reasons:
+#   The system is out of physical RAM or swap space
+#   The process is running with CompressedOops enabled, and the Java Heap may be blocking the growth of the native heap
+# Possible solutions:
+#   Reduce memory load on the system
+#   Increase physical memory or swap space
+#   Check if swap backing store is full
+#   Decrease Java heap size (-Xmx/-Xms)
+#   Decrease number of Java threads
+#   Decrease Java thread stack sizes (-Xss)
+#   Set larger code cache with -XX:ReservedCodeCacheSize=
+#   JVM is running with Zero Based Compressed Oops mode in which the Java heap is
+#     placed in the first 32GB address space. The Java Heap base address is the
+#     maximum limit for the native heap growth. Please use -XX:HeapBaseMinAddress
+#     to set the Java Heap base and to place the Java Heap above 32GB virtual address.
+# This output file may be truncated or incomplete.
+#
+#  Out of Memory Error (os_windows.cpp:3613), pid=35572, tid=3044
+#
+# JRE version:  (17.0.9+9) (build )
+# Java VM: OpenJDK 64-Bit Server VM (17.0.9+9, mixed mode, sharing, tiered, compressed oops, compressed class ptrs, g1 gc, windows-amd64)
+# No core dump will be written. Minidumps are not enabled by default on client versions of Windows
+#
+
+---------------  S U M M A R Y ------------
+
+Command Line: -Dclassworlds.conf=C:\Users\tobie\.m2\wrapper\dists\apache-maven-3.6.3-bin\1iopthnavndlasol9gbrbg6bf2\apache-maven-3.6.3\bin\..\bin\m2.conf -Dmaven.home=C:\Users\tobie\.m2\wrapper\dists\apache-maven-3.6.3-bin\1iopthnavndlasol9gbrbg6bf2\apache-maven-3.6.3\bin\.. -Dlibrary.jansi.path=C:\Users\tobie\.m2\wrapper\dists\apache-maven-3.6.3-bin\1iopthnavndlasol9gbrbg6bf2\apache-maven-3.6.3\bin\..\lib\jansi-native -Dmaven.multiModuleProjectDirectory=e:\jeu\web\back\mesJeux org.codehaus.plexus.classworlds.launcher.Launcher package -f e:\jeu\web\back\mesJeux\pom.xml
+
+Host: Intel(R) Core(TM) i5-6600 CPU @ 3.30GHz, 4 cores, 31G,  Windows 10 , 64 bit Build 19041 (10.0.19041.3636)
+Time: Fri Dec  8 11:31:48 2023 Paris, Madrid elapsed time: 0.015712 seconds (0d 0h 0m 0s)
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x0000026277eda5f0):  JavaThread "Unknown thread" [_thread_in_vm, id=3044, stack(0x000000af77f00000,0x000000af78000000)]
+
+Stack: [0x000000af77f00000,0x000000af78000000]
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+V  [jvm.dll+0x67cf49]
+V  [jvm.dll+0x83478a]
+V  [jvm.dll+0x83624e]
+V  [jvm.dll+0x8368b3]
+V  [jvm.dll+0x247f1f]
+V  [jvm.dll+0x679d69]
+V  [jvm.dll+0x66e6ba]
+V  [jvm.dll+0x307e5b]
+V  [jvm.dll+0x30f306]
+V  [jvm.dll+0x35f0ce]
+V  [jvm.dll+0x35f2ff]
+V  [jvm.dll+0x2dea58]
+V  [jvm.dll+0x2df9c4]
+V  [jvm.dll+0x806031]
+V  [jvm.dll+0x36cf31]
+V  [jvm.dll+0x7e4aac]
+V  [jvm.dll+0x3f07af]
+V  [jvm.dll+0x3f23e1]
+C  [jli.dll+0x528f]
+C  [ucrtbase.dll+0x21bb2]
+C  [KERNEL32.DLL+0x17344]
+C  [ntdll.dll+0x526b1]
+
+
+---------------  P R O C E S S  ---------------
+
+Threads class SMR info:
+_java_thread_list=0x00007ffdcd91ee98, length=0, elements={
+}
+
+Java Threads: ( => current thread )
+
+Other Threads:
+  0x0000026277f87690 GCTaskThread "GC Thread#0" [stack: 0x000000af78000000,0x000000af78100000] [id=31416]
+  0x0000026277f98570 ConcurrentGCThread "G1 Main Marker" [stack: 0x000000af78100000,0x000000af78200000] [id=33344]
+  0x0000026277f98f90 ConcurrentGCThread "G1 Conc#0" [stack: 0x000000af78200000,0x000000af78300000] [id=23244]
+
+[error occurred during error reporting (printing all threads), id 0xc0000005, EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ffdcd0df497]
+
+VM state: not at safepoint (not fully initialized)
+
+VM Mutex/Monitor currently owned by a thread:  ([mutex/lock_event])
+[0x0000026277ed63f0] Heap_lock - owner thread: 0x0000026277eda5f0
+
+Heap address: 0x0000000600c00000, size: 8180 MB, Compressed Oops mode: Zero based, Oop shift amount: 3
+
+CDS archive(s) mapped at: [0x0000000000000000-0x0000000000000000-0x0000000000000000), size 0, SharedBaseAddress: 0x0000000800000000, ArchiveRelocationMode: 1.
+Narrow klass base: 0x0000000000000000, Narrow klass shift: 0, Narrow klass range: 0x0
+
+GC Precious Log:
+<Empty>
+
+Heap:
+ garbage-first heap   total 0K, used 0K [0x0000000600c00000, 0x0000000800000000)
+  region size 4096K, 0 young (0K), 0 survivors (0K)
+
+[error occurred during error reporting (printing heap information), id 0xc0000005, EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ffdcd4c6c79]
+
+GC Heap History (0 events):
+No events
+
+Dll operation events (1 events):
+Event: 0.009 Loaded shared library C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\java.dll
+
+Deoptimization events (0 events):
+No events
+
+Classes unloaded (0 events):
+No events
+
+Classes redefined (0 events):
+No events
+
+Internal exceptions (0 events):
+No events
+
+VM Operations (0 events):
+No events
+
+Events (0 events):
+No events
+
+
+Dynamic libraries:
+0x00007ff781610000 - 0x00007ff78161e000 	C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\java.exe
+0x00007ffec7d10000 - 0x00007ffec7f08000 	C:\Windows\SYSTEM32\ntdll.dll
+0x00007ffec7690000 - 0x00007ffec774d000 	C:\Windows\System32\KERNEL32.DLL
+0x00007ffec5a70000 - 0x00007ffec5d66000 	C:\Windows\System32\KERNELBASE.dll
+0x00007ffec5690000 - 0x00007ffec5790000 	C:\Windows\System32\ucrtbase.dll
+0x00007ffea3ce0000 - 0x00007ffea3cf7000 	C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\jli.dll
+0x00007ffe91470000 - 0x00007ffe9148b000 	C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\VCRUNTIME140.dll
+0x00007ffec7300000 - 0x00007ffec749e000 	C:\Windows\System32\USER32.dll
+0x00007ffec59a0000 - 0x00007ffec59c2000 	C:\Windows\System32\win32u.dll
+0x00007ffec5ed0000 - 0x00007ffec5efc000 	C:\Windows\System32\GDI32.dll
+0x00007ffec5830000 - 0x00007ffec594a000 	C:\Windows\System32\gdi32full.dll
+0x00007ffeb8310000 - 0x00007ffeb85aa000 	C:\Windows\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.19041.3636_none_60b6a03d71f818d5\COMCTL32.dll
+0x00007ffec59d0000 - 0x00007ffec5a6d000 	C:\Windows\System32\msvcp_win.dll
+0x00007ffec7750000 - 0x00007ffec77ee000 	C:\Windows\System32\msvcrt.dll
+0x00007ffec7660000 - 0x00007ffec7690000 	C:\Windows\System32\IMM32.DLL
+0x00007ffe9da00000 - 0x00007ffe9da0c000 	C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\vcruntime140_1.dll
+0x00007ffe7c2f0000 - 0x00007ffe7c37d000 	C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\msvcp140.dll
+0x00007ffdccdf0000 - 0x00007ffdcda51000 	C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\server\jvm.dll
+0x00007ffec6010000 - 0x00007ffec60bf000 	C:\Windows\System32\ADVAPI32.dll
+0x00007ffec5f10000 - 0x00007ffec5fac000 	C:\Windows\System32\sechost.dll
+0x00007ffec70f0000 - 0x00007ffec7216000 	C:\Windows\System32\RPCRT4.dll
+0x00007ffec4910000 - 0x00007ffec495b000 	C:\Windows\SYSTEM32\POWRPROF.dll
+0x00007ffec0a90000 - 0x00007ffec0a99000 	C:\Windows\SYSTEM32\WSOCK32.dll
+0x00007ffec77f0000 - 0x00007ffec785b000 	C:\Windows\System32\WS2_32.dll
+0x00007ffebbc70000 - 0x00007ffebbc97000 	C:\Windows\SYSTEM32\WINMM.dll
+0x00007ffebeb20000 - 0x00007ffebeb2a000 	C:\Windows\SYSTEM32\VERSION.dll
+0x00007ffec47d0000 - 0x00007ffec47e2000 	C:\Windows\SYSTEM32\UMPDC.dll
+0x00007ffec3c10000 - 0x00007ffec3c22000 	C:\Windows\SYSTEM32\kernel.appcore.dll
+0x00007ffe99a50000 - 0x00007ffe99a5a000 	C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\jimage.dll
+0x00007ffec30f0000 - 0x00007ffec32d4000 	C:\Windows\SYSTEM32\DBGHELP.DLL
+0x00007ffebaf50000 - 0x00007ffebaf84000 	C:\Windows\SYSTEM32\dbgcore.DLL
+0x00007ffec54a0000 - 0x00007ffec5522000 	C:\Windows\System32\bcryptPrimitives.dll
+0x00007ffe7ef70000 - 0x00007ffe7ef95000 	C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\java.dll
+
+dbghelp: loaded successfully - version: 4.0.5 - missing functions: none
+symbol engine: initialized successfully - sym options: 0x614 - pdb path: .;C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin;C:\Windows\SYSTEM32;C:\Windows\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.19041.3636_none_60b6a03d71f818d5;C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin\server
+
+VM Arguments:
+jvm_args: -Dclassworlds.conf=C:\Users\tobie\.m2\wrapper\dists\apache-maven-3.6.3-bin\1iopthnavndlasol9gbrbg6bf2\apache-maven-3.6.3\bin\..\bin\m2.conf -Dmaven.home=C:\Users\tobie\.m2\wrapper\dists\apache-maven-3.6.3-bin\1iopthnavndlasol9gbrbg6bf2\apache-maven-3.6.3\bin\.. -Dlibrary.jansi.path=C:\Users\tobie\.m2\wrapper\dists\apache-maven-3.6.3-bin\1iopthnavndlasol9gbrbg6bf2\apache-maven-3.6.3\bin\..\lib\jansi-native -Dmaven.multiModuleProjectDirectory=e:\jeu\web\back\mesJeux 
+java_command: org.codehaus.plexus.classworlds.launcher.Launcher package -f e:\jeu\web\back\mesJeux\pom.xml
+java_class_path (initial): C:\Users\tobie\.m2\wrapper\dists\apache-maven-3.6.3-bin\1iopthnavndlasol9gbrbg6bf2\apache-maven-3.6.3\bin\..\boot\plexus-classworlds-2.6.0.jar
+Launcher Type: SUN_STANDARD
+
+[Global flags]
+     intx CICompilerCount                          = 3                                         {product} {ergonomic}
+     uint ConcGCThreads                            = 1                                         {product} {ergonomic}
+     uint G1ConcRefinementThreads                  = 4                                         {product} {ergonomic}
+   size_t G1HeapRegionSize                         = 4194304                                   {product} {ergonomic}
+    uintx GCDrainStackTargetSize                   = 64                                        {product} {ergonomic}
+   size_t InitialHeapSize                          = 536870912                                 {product} {ergonomic}
+   size_t MarkStackSize                            = 4194304                                   {product} {ergonomic}
+   size_t MaxHeapSize                              = 8577351680                                {product} {ergonomic}
+   size_t MinHeapDeltaBytes                        = 4194304                                   {product} {ergonomic}
+   size_t MinHeapSize                              = 8388608                                   {product} {ergonomic}
+    uintx NonNMethodCodeHeapSize                   = 5832780                                {pd product} {ergonomic}
+    uintx NonProfiledCodeHeapSize                  = 122912730                              {pd product} {ergonomic}
+    uintx ProfiledCodeHeapSize                     = 122912730                              {pd product} {ergonomic}
+    uintx ReservedCodeCacheSize                    = 251658240                              {pd product} {ergonomic}
+     bool SegmentedCodeCache                       = true                                      {product} {ergonomic}
+   size_t SoftMaxHeapSize                          = 8577351680                             {manageable} {ergonomic}
+     bool UseCompressedClassPointers               = true                           {product lp64_product} {ergonomic}
+     bool UseCompressedOops                        = true                           {product lp64_product} {ergonomic}
+     bool UseG1GC                                  = true                                      {product} {ergonomic}
+     bool UseLargePagesIndividualAllocation        = false                                  {pd product} {ergonomic}
+
+Logging:
+Log output configuration:
+ #0: stdout all=warning uptime,level,tags
+ #1: stderr all=off uptime,level,tags
+
+Environment Variables:
+JAVA_HOME=C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\
+PATH=C:\Program Files\Eclipse Adoptium\jdk-21.0.1.12-hotspot\bin;C:\Python311\Scripts\;C:\Python311\;C:\Python310\Scripts\;C:\Python310\;C:\Program Files (x86)\VMware\VMware Workstation\bin\;C:\Program Files\ImageMagick-7.0.11-Q16-HDRI;C:\Program Files\Python39\Scripts\;C:\Program Files\Python39\;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\Program Files\Git\cmd;C:\ProgramData\chocolatey\bin;C:\Program Files\NVIDIA Corporation\NVIDIA NvDLISR;C:\Program Files\PuTTY\;C:\Program Files\WireGuard\;C:\Program Files\Actiona;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\nodejs\;C:\Users\tobie\AppData\Local\Programs\apache-maven-3.9.6\bin;C:\Users\tobie\AppData\Local\Programs\Eclipse Adoptium\jdk-17.0.9.9-hotspot\bin;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;C:\Users\tobie\AppData\Local\Microsoft\WindowsApps;C:\Users\tobie\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\tobie\AppData\Local\GitHubDesktop\bin;C:\Users\tobie\AppData\Local\Programs\mongosh\;C:\Users\tobie\.dotnet\tools;C:\Users\tobie\AppData\Roaming\npm
+USERNAME=tobie
+LANG=en_US.UTF-8
+OS=Windows_NT
+PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 94 Stepping 3, GenuineIntel
+TMP=C:\Users\tobie\AppData\Local\Temp
+TEMP=C:\Users\tobie\AppData\Local\Temp
+
+
+
+Periodic native trim disabled
+
+
+---------------  S Y S T E M  ---------------
+
+OS:
+ Windows 10 , 64 bit Build 19041 (10.0.19041.3636)
+OS uptime: 11 days 0:37 hours
+Hyper-V role detected
+
+CPU: total 4 (initial active 4) (4 cores per cpu, 1 threads per core) family 6 model 94 stepping 3 microcode 0xcc, cx8, cmov, fxsr, mmx, 3dnowpref, sse, sse2, sse3, ssse3, sse4.1, sse4.2, popcnt, lzcnt, tsc, tscinvbit, avx, avx2, aes, erms, clmul, bmi1, bmi2, rtm, adx, fma, vzeroupper, clflush, clflushopt, hv
+Processor Information for all 4 processors :
+  Max Mhz: 3301, Current Mhz: 3301, Mhz Limit: 3301
+
+Memory: 4k page, system-wide physical 32709M (7238M free)
+TotalPageFile size 51157M (AvailPageFile size 299M)
+current process WorkingSet (physical memory assigned to process): 11M, peak: 11M
+current process commit charge ("private bytes"): 52M, peak: 564M
+
+vm_info: OpenJDK 64-Bit Server VM (17.0.9+9) for windows-amd64 JRE (17.0.9+9), built on Oct 26 2023 14:01:42 by "admin" with MS VC++ 16.10 / 16.11 (VS2019)
+
+END.
