@@ -14,5 +14,5 @@ import lombok.NoArgsConstructor;
 public class AuthenticationResponse {
     private String token;
     private String username;
-    private Map<String, Integer> chackra_profile;
+    private Map<String, Integer> chakra_profile;
 }

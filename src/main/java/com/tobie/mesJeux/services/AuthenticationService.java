@@ -32,7 +32,7 @@ public class AuthenticationService {
         var user = User.builder()
             .username(request.getUsername())
             .password(passwordEncoder.encode(request.getPassword()))
-            .chackra_profile(Collections.emptyMap())
+            .chakra_profile(Collections.emptyMap())
             .role(Role.User)
             .build();
         repository.save(user);
@@ -40,7 +40,7 @@ public class AuthenticationService {
         return AuthenticationResponse.builder()
             .token(jwtToken)
             .username(user.getUsername())
-            .chackra_profile(user.getChackra_profile())
+            .chakra_profile(user.getChakra_profile())
             .build();
     }
 
@@ -51,7 +51,7 @@ public class AuthenticationService {
         return AuthenticationResponse.builder()
             .token(jwtToken)
             .username(user.getUsername())
-            .chackra_profile(user.getChackra_profile())
+            .chakra_profile(user.getChakra_profile())
             .build();
     }
 

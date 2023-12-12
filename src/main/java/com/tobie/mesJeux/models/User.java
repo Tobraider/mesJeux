@@ -24,7 +24,7 @@ public class User implements UserDetails {
     @Id
     private String username;
     private String password;
-    private Map<String, Integer> chackra_profile;
+    private Map<String, Integer> chakra_profile;
     private Role role;
 
     @Override

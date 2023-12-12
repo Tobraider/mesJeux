@@ -2,10 +2,13 @@ package com.tobie.mesJeux.configuration;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+// import org.springframework.messaging.Message;
 import org.springframework.security.authentication.AuthenticationProvider;
+// import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+// import org.springframework.security.messaging.access.intercept.MessageMatcherDelegatingAuthorizationManager;
 // import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -26,7 +29,7 @@ public class SpringSecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())
             // .authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/**").permitAll().anyRequest().authenticated())
-            .authorizeHttpRequests(req -> req.requestMatchers("/api/auth/**").permitAll().anyRequest().authenticated())
+            .authorizeHttpRequests(req -> req.requestMatchers("/api/auth/**", "/ws/**").permitAll().anyRequest().authenticated())
             // .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(authenticationProvider)
@@ -44,6 +47,16 @@ public class SpringSecurityConfig {
 			}
 		};
 	}
+    // @Bean
+    // public AuthorizationManager<Message<?>> messageAuthorizationManager(MessageMatcherDelegatingAuthorizationManager.Builder messages) {
+    //     messages
+    //             .simpSubscribeDestMatchers("/user/queue/errors").authenticated()
+    //             .simpDestMatchers("/app/**", "/game/**").authenticated()
+    //             // .simpSubscribeDestMatchers("/user/**", "/topic/friends/*").authenticated()
+    //             .anyMessage().denyAll();
+
+    //     return messages.build();
+    // }
 
     // @Bean
     // public BCryptPasswordEncoder passwordEncoder() {
