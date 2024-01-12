@@ -45,6 +45,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
                 );
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
+                // TODO check le token s'il faut le renew ou pas, voir video du mec direct
             }
         }
         filterChain.doFilter(request, response);

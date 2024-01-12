@@ -34,6 +34,8 @@ public class AuthenticationService {
             .password(passwordEncoder.encode(request.getPassword()))
             .chakra_profile(Collections.emptyMap())
             .role(Role.User)
+            .sessionId("")
+            .salonID("")
             .build();
         repository.save(user);
         var jwtToken = jwtService.generateToken(user);

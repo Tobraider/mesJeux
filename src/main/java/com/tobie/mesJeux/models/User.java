@@ -26,6 +26,8 @@ public class User implements UserDetails {
     private String password;
     private Map<String, Integer> chakra_profile;
     private Role role;
+    private String salonID;
+    private String sessionId;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

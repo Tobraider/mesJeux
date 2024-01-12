@@ -1,8 +1,8 @@
 spring:
   data:
     mongodb:
-      username: root
-      password: example
+      username: vasila
+      password: camarche
       host: localhost
       port: 27017
       database: mesjeux_app
