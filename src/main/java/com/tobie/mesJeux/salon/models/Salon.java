@@ -43,9 +43,16 @@ public class Salon {
 
     public void startGame() {
         if (!jeu.getListJoueurJoue().contains(null)){
-            start = true;
-            canJoin = false;
+            if (jeu.start()) {
+                start = true;
+                canJoin = false;
+                System.out.println("je passe la aussi c'est bon");
+            }
         }
+    }
+
+    public void joueurConnect(String username){
+        jeu.joueurConnect(username);
     }
 
 }

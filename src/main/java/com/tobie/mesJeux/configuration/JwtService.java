@@ -10,9 +10,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import org.springframework.stereotype.Service;
+
+import com.tobie.mesJeux.salon.services.SalonService;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -26,7 +29,14 @@ public class JwtService {
 
     private final PublicKey publicKey;
 
-    public JwtService() {
+    private final String SALON_ID_CLAIM = "salon";
+
+    @Autowired
+    private final SalonService salonService;
+
+    @Autowired
+    public JwtService(SalonService salonService) {
+        this.salonService = salonService;
         try {
             this.keyPair = generateRsaKeyPair(2048);
         } catch (NoSuchAlgorithmException e) {
@@ -60,14 +70,30 @@ public class JwtService {
         return Jwts.builder()
                 .subject(userDetails.getUsername())
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + 1000 *60 * 24))
+                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60))
                 .signWith(privateKey)
+                .compact();
+    }
+
+    public String generateTokenSalon(UserDetails userDetails, String salonId){
+        return Jwts.builder()
+                .subject(userDetails.getUsername())
+                .issuedAt(new Date(System.currentTimeMillis()))
+                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24))
+                .signWith(privateKey)
+                .claim(SALON_ID_CLAIM, salonId)
                 .compact();
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails){
         final String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token);
+        final String salonID = extractSalonID(token);
+        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token) && salonService.joueurIn(username, salonID);
+    }
+
+    private String extractSalonID(String token) {
+        final Claims claims = extractAllClaims(token);
+        return claims.get(SALON_ID_CLAIM, String.class);
     }
 
     private boolean isTokenExpired(String token){

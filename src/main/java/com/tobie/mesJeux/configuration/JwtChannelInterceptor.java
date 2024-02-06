@@ -61,7 +61,7 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
             System.out.println("ICI AUSSI C'EST BON");
             if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
                 if (accessor.getDestination().substring(0, 16).equals("/ws/games/salon/")){
-                    if (!salonService.isOkSubscribe(username, accessor.getDestination().substring(16))){
+                    if (!salonService.isOkSubscribe(username, accessor.getDestination().substring(16, 22))){
                         throw new RuntimeException("Impossible subscribe channel for" + username);
                     }
                 }
@@ -82,11 +82,12 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);
         
         if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
+            // TODO check si avec les nouveau subscribe c'est toujours ok
             System.out.println("je suis dans le post la");
             if (accessor.getDestination().substring(0, 16).equals("/ws/games/salon/")){
                 System.out.println("je suis passer par la");
                 jwt = accessor.getNativeHeader("Authorization").get(0).substring(7);
-                salonService.addJoueurSalon(accessor.getDestination().substring(16), jwtService.extractUsername(jwt), accessor.getSessionId());
+                salonService.addJoueurSalon(accessor.getDestination().substring(16, 22), jwtService.extractUsername(jwt), accessor.getSessionId());
                 System.out.println("je suis passer par la fin");
             }
             
@@ -95,7 +96,6 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
             // simpMessagingTemplate.convertAndSend(accessor.getDestination(), "Nouveau client connecté: " + sessionId);
         }else if (StompCommand.DISCONNECT.equals(accessor.getCommand())){
             User user = userService.getUserBySessionId(accessor.getSessionId());
-            // TODO attention ca supprime le user au lieu de le mettre a null dans la liste de joueur joue
             applicationEventPublisher.publishEvent(new UserDisconnectEvent(this, user));
             // salonService.disconnect(user.getUsername(), user.getSalonID());
         }

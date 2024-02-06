@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.tobie.mesJeux.models.AuthenticationRequest;
+import com.tobie.mesJeux.models.AuthenticationRequestSalon;
 import com.tobie.mesJeux.models.AuthenticationResponse;
 import com.tobie.mesJeux.services.AuthenticationService;
 
@@ -35,6 +36,18 @@ public class ApplicationController {
     @PostMapping("/login")
     public ResponseEntity<Object> authenticate(@RequestBody AuthenticationRequest request){
         return ResponseEntity.ok(service.authenticate(request));
+    }
+
+    @PostMapping("/tokenSalon")
+    public ResponseEntity<Object> tokenSalon(@RequestBody AuthenticationRequestSalon request){
+        String token = service.createTokenSalon(request);
+        if (token == null){
+            Map<String, String> errorResponse = Collections.singletonMap("error", "pas present dans ce salon");
+            return ResponseEntity.badRequest().body(errorResponse);
+        }
+        Map<String, String> response = Collections.singletonMap("token", token);
+        System.out.println(token);
+        return ResponseEntity.ok(response);
     }
 
 }

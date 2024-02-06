@@ -6,10 +6,13 @@ import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
-import com.tobie.mesJeux.salon.models.Chakra;
+import com.tobie.mesJeux.chakra.models.Chakra;
+import com.tobie.mesJeux.chakra.services.ChakraService;
 import com.tobie.mesJeux.salon.models.ChangeJoueurJoueRequest;
+import com.tobie.mesJeux.salon.models.Jeu;
 import com.tobie.mesJeux.salon.models.ResponseId;
 import com.tobie.mesJeux.salon.models.Salon;
+import com.tobie.mesJeux.salon.models.SalonSend;
 import com.tobie.mesJeux.salon.models.changeNombreJoueursRequest;
 import com.tobie.mesJeux.services.UserService;
 
@@ -22,6 +25,7 @@ public class SalonService {
     private final Set<Integer> salonsEnCours;
     private final Map<String, Salon> listSalon;
     private final UserService userService;
+    private final ChakraService chakraService;
 
     public ResponseId createSalon(){
         boolean nok = true;
@@ -39,13 +43,23 @@ public class SalonService {
         return ResponseId.builder().id(idSalon).build();
     }
 
-    public Salon getSalon(String id) {
-        return listSalon.get(id);
+    private SalonSend convert(Salon salon){
+        Jeu jeu = salon.getJeu();
+        return SalonSend.builder()
+            .id(salon.getId())
+            .listeJoueur(salon.getListeJoueur())
+            .jeu(new Jeu(jeu.getName(), jeu.getImage(), jeu.getNombreJoueur(), jeu.getNombreJoueurMin(), jeu.getNombreJoueurMax(), jeu.getTempsMoyen(), jeu.getListJoueurJoue()))
+            .chefUsername(salon.getChefUsername())
+            .start(salon.isStart())
+            .build();
+    }
+
+    public SalonSend getSalon(String id) {
+        return convert(listSalon.get(id));
     }
 
 
     public void addJoueurSalon(String idSalon, String username, String sessionId){
-        // TODO deconnecter s'il est deja connecté quelque part et que ce n'est pas ce salon. Gerer ca dans le token (faire une recherche par user dans la table token)
         userService.setSalonIdAndSessionIdByUsername(idSalon, sessionId, username);
         System.out.println("fin du set la ca marche xD");
         System.out.println(listSalon);
@@ -59,28 +73,33 @@ public class SalonService {
             listSalon.get(idSalon).addListeJoueur(username);
             System.out.println("je suis passer par la add joueur encore");
             System.out.println(listSalon.get(idSalon));
+        }else{
+            listSalon.get(idSalon).joueurConnect(username);
         }
         System.out.println("je suis passer par la add joueur fin");
     }
 
-    public Salon getSalonUser(String username) {
+    public SalonSend getSalonUser(String username) {
         String salonId = userService.getSalonIdByUsername(username);
         return getSalon(salonId);
     }
 
-    public Salon disconnect(String username, String salonId) {
+    public SalonSend disconnect(String username, String salonId) {
         if (listSalon.containsKey(salonId)){
             Salon salon = listSalon.get(salonId);
+            if (salon.isStart()){
+                return convert(salon);
+            }
             if (salon.getListeJoueur().contains(username)){
                 if (salon.removeJoueur(username)){
-                    return salon;
+                    return convert(salon);
                 }
             }
         }
         return null;
     }
 
-    public Salon changeJoueurJoue(String username, ChangeJoueurJoueRequest request) {
+    public SalonSend changeJoueurJoue(String username, ChangeJoueurJoueRequest request) {
         System.out.println(request.getUsername());
         System.out.println(request.getUsername().equals("null"));
         System.out.println(request.getUsername()==null);
@@ -91,15 +110,15 @@ public class SalonService {
             salon.changeListJoueurJoue(request.getPosition(), null);
         }
         System.out.println(salon);
-        return salon;
+        return convert(salon);
     }
 
-    public Salon changeNombreJoueurs(String username, changeNombreJoueursRequest request) {
+    public SalonSend changeNombreJoueurs(String username, changeNombreJoueursRequest request) {
         Salon salon = listSalon.get(userService.getSalonIdByUsername(username));
         if (salon.getChefUsername().equals(username)){
             salon.changeNombreJoueurs(request.getNombreJoueur());
         }
-        return salon;
+        return convert(salon);
     }
 
     public boolean isOkSubscribe(String username, String channelId) {
@@ -115,11 +134,21 @@ public class SalonService {
         return false;
     }
 
-    public Salon startGame(String username) {
+    public SalonSend startGame(String username) {
         Salon salon = listSalon.get(userService.getSalonIdByUsername(username));
         if (salon.getChefUsername().equals(username)){
             salon.startGame();
         }
-        return salon;
+        if (salon.getJeu().getName().equals("chakra")){
+            chakraService.addSalon(salon);
+        }
+        return convert(salon);
+    }
+
+    public boolean joueurIn(String username, String salonID) {
+        if (salonID == null){
+            return true;
+        }
+        return listSalon.get(salonID).getListeJoueur().contains(username);
     }
 }

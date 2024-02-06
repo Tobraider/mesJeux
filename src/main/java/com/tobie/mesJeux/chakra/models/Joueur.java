@@ -1,0 +1,62 @@
+package com.tobie.mesJeux.chakra.models;
+
+import java.util.List;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@AllArgsConstructor
+@Builder
+public class Joueur implements java.io.Serializable {
+
+    private final String username;
+    private int pions_actions;
+    private final int[] pionsVu;
+    private boolean amoi;
+    private final PlateauJoueur plateauJoueur;
+    private boolean connect;
+    private ActionPossible actionPossible;
+    private boolean attenteValide;
+    private int actionsFaitesTour;
+    private boolean alui;
+    private int actionChoisi;
+    private List<List<Integer>> pionJouerDepart;
+    private List<List<Integer>> pionJouerArriver;
+
+    public void bougePion(int champDepart, int placeDepart, int champArriver, int placeArriver){
+        if (champArriver == 8){
+            if (plateauJoueur.getChamps()[champDepart][placeDepart] == 7){
+                plateauJoueur.setChampNoir(plateauJoueur.getChampNoir() + 1);
+                plateauJoueur.getChamps()[champDepart][placeDepart] = null;
+            }
+        }else{
+            if (champDepart > 0){
+                if (plateauJoueur.getChampsLock()[champDepart - 1]){
+                    plateauJoueur.getChampsLock()[champDepart - 1] = false;
+                }
+            }
+            plateauJoueur.getChamps()[champArriver][placeArriver] = plateauJoueur.getChamps()[champDepart][placeDepart];
+            plateauJoueur.getChamps()[champDepart][placeDepart] = null;
+            if (plateauJoueur.getChamps()[champArriver][placeArriver] == champArriver - 1){
+                boolean lock = true;
+                for (int i = 0; i < 3; i++){
+                    if (plateauJoueur.getChamps()[champArriver][i] != null){
+                        if (plateauJoueur.getChamps()[champArriver][i] != champArriver - 1){
+                            lock = false;
+                        }
+                    }
+                }
+                plateauJoueur.getChampsLock()[champArriver - 1] = lock;
+                if (lock){
+                    if (plateauJoueur.getPionsChamps()[champArriver - 1]){
+                        plateauJoueur.getPionsChamps()[champArriver - 1] = false;
+                        pions_actions += 1;
+                    }
+                }
+            }
+        }
+    }
+
+}

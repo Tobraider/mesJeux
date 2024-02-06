@@ -11,13 +11,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Jeu {
 
-    private String name;
-    private String image;
-    private int nombreJoueur;
-    private int nombreJoueurMin;
-    private int nombreJoueurMax;
-    private String tempsMoyen;
-    private List<String> listJoueurJoue;
+    protected String name;
+    protected String image;
+    protected int nombreJoueur;
+    protected int nombreJoueurMin;
+    protected int nombreJoueurMax;
+    protected String tempsMoyen;
+    protected List<String> listJoueurJoue;
 
     public boolean removeListJoueurJoue(String username){
         int index = listJoueurJoue.indexOf(username);
@@ -47,6 +47,14 @@ public class Jeu {
             }
             nombreJoueur = nombre;
         }
+    }
+
+    public boolean start(){
+        return false;
+    }
+
+    public void joueurConnect(String username){
+        
     }
 
 }

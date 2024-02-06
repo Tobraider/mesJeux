@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.tobie.mesJeux.configuration.JwtService;
 import com.tobie.mesJeux.models.AuthenticationRequest;
+import com.tobie.mesJeux.models.AuthenticationRequestSalon;
 import com.tobie.mesJeux.models.AuthenticationResponse;
 import com.tobie.mesJeux.models.Role;
 import com.tobie.mesJeux.models.User;
@@ -55,6 +56,11 @@ public class AuthenticationService {
             .username(user.getUsername())
             .chakra_profile(user.getChakra_profile())
             .build();
+    }
+
+    public String createTokenSalon(AuthenticationRequestSalon request) {
+        User user = repository.findById(request.getUsername()).orElseThrow();
+        return jwtService.generateTokenSalon(user, request.getSalonID());
     }
 
 }

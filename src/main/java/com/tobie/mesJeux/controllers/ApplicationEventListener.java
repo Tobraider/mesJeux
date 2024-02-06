@@ -6,7 +6,7 @@ import org.springframework.stereotype.Controller;
 
 import com.tobie.mesJeux.events.UserDisconnectEvent;
 import com.tobie.mesJeux.models.User;
-import com.tobie.mesJeux.salon.models.Salon;
+import com.tobie.mesJeux.salon.models.SalonSend;
 import com.tobie.mesJeux.salon.services.SalonService;
 import com.tobie.mesJeux.services.UserService;
 
@@ -24,7 +24,7 @@ public class ApplicationEventListener implements ApplicationListener<UserDisconn
     public void onApplicationEvent(UserDisconnectEvent event) {
         User user = event.getUser();
         userService.disconnect(user);
-        Salon salon = salonService.disconnect(user.getUsername(), user.getSalonID());
+        SalonSend salon = salonService.disconnect(user.getUsername(), user.getSalonID());
         if(salon != null){
             simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon);
         }
