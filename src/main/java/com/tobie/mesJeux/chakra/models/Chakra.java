@@ -40,7 +40,7 @@ public class Chakra extends Jeu {
         nombreRestant = new int[7];
         lastTour = false;
         plateauCentraleSave = new PlateauCentrale(null, null);
-        joueurSave = new Joueur(null, 0, null, false, null, false, null, false, 0, false, -1, null, null);
+        joueurSave = new Joueur(null, 0, null, false, null, false, null, false, 0, false, -1, null, null, false);
     }
 
     public Chakra(List<Integer> sac, boolean piocheInSac ,PlateauCentrale plateauCentrale, List<Joueur> listJoueurs, Map<String, Integer> ou, int[] nombreRestant, boolean gameStart, PlateauCentrale plateauCentraleSave, Joueur joueurSave, boolean lastTour, Random random) {
@@ -124,6 +124,7 @@ public class Chakra extends Jeu {
             .actionChoisi(-1)
             .pionJouerDepart(new ArrayList<>())
             .pionJouerArriver(new ArrayList<>())
+            .medite(false)
             .build();
             int pionVu = random.nextInt(7);
             joueur.getPionsVu()[pionVu] = plateauCentrale.getPoints().get(pionVu);
@@ -196,6 +197,19 @@ public class Chakra extends Jeu {
             }
         }
         return result;
+    }
+
+    public void retireSac(int pion) {
+        sac.remove(sac.indexOf(pion));
+        nombreRestant[pion] += -1;
+        if (nombreRestant[pion] == 0){
+            piocheInSac = false;
+            for (int j = 0; j < 7; j++){
+                if (nombreRestant[j] > 0){
+                    piocheInSac = true;
+                }
+            }
+        }
     }
 
 }

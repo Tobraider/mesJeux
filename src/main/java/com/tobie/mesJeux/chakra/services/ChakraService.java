@@ -25,14 +25,17 @@ import com.tobie.mesJeux.chakra.models.DoubleEtUneDescente;
 import com.tobie.mesJeux.chakra.models.DoubleMonte;
 import com.tobie.mesJeux.chakra.models.InfoPossible;
 import com.tobie.mesJeux.chakra.models.Joueur;
+import com.tobie.mesJeux.chakra.models.JoueurScore;
 import com.tobie.mesJeux.chakra.models.MonteDescend;
 import com.tobie.mesJeux.chakra.models.MonteOuDescend;
 import com.tobie.mesJeux.chakra.models.PlacePionsRequest;
 import com.tobie.mesJeux.chakra.models.PossibiliteBouge;
 import com.tobie.mesJeux.chakra.models.SalonChakra;
+import com.tobie.mesJeux.chakra.models.SelectPionSCRequest;
 import com.tobie.mesJeux.chakra.models.SwitchChakra;
 import com.tobie.mesJeux.chakra.models.TripleDescente;
 import com.tobie.mesJeux.chakra.models.TripleUneDescente;
+import com.tobie.mesJeux.chakra.models.VoirLuiRequest;
 import com.tobie.mesJeux.chakra.models.FuturePossibilite;
 import com.tobie.mesJeux.salon.models.Salon;
 import com.tobie.mesJeux.services.UserService;
@@ -69,9 +72,33 @@ public class ChakraService {
 
     private ChakraSend convert(SalonChakra salon, String username, boolean fini){
         Chakra chakra = salon.getChakra();
+        List<JoueurScore> resultat = new ArrayList<>(); 
+        if (fini){
+            Integer combien;
+            boolean placer;
+            for (Joueur joueur : chakra.getListJoueurs()) {
+                combien = 0;
+                for (int i = 0; i < 7; i++){
+                    if (joueur.getPlateauJoueur().getChampsLock()[i]){
+                        combien += chakra.getPlateauCentrale().getPoints().get(i);
+                    }
+                }
+                combien += joueur.getPlateauJoueur().getChampNoir();
+                placer = false;
+                for (int i = 0; i < resultat.size() && !placer; i++){
+                    if (resultat.get(i).getScore() < combien){
+                        resultat.add(i, JoueurScore.builder().username(joueur.getUsername()).score(combien).build());
+                        placer = true;
+                    }
+                }
+                if (!placer){
+                    resultat.add(JoueurScore.builder().username(joueur.getUsername()).score(combien).build());
+                }
+            }
+        }
         return ChakraSend.builder()
         .id(salon.getSalon().getId())
-        .chakraSendAll(ChakraSendAll.builder().pionsCentral(chakra.getPlateauCentrale().getPions()).listJoueurs(chakra.getListJoueurSend()).fini(fini).build())
+        .chakraSendAll(ChakraSendAll.builder().pionsCentral(chakra.getPlateauCentrale().getPions()).listJoueurs(chakra.getListJoueurSend()).fini(fini).resultat(resultat).build())
         .joueur(chakra.getListJoueurs().get(chakra.getOu().get(username)))
         .build();
     }
@@ -89,13 +116,31 @@ public class ChakraService {
         System.out.println("je passe la pas ok ?");
         if (joueur.isAlui()){
             joueur.setAmoi(true);
+            joueur.setMedite(false);
             joueur.setAlui(false);
             joueur.setActionChoisi(-1);
             joueur.setPionJouerDepart(new ArrayList<>());
             joueur.setPionJouerArriver(new ArrayList<>());
-            if (joueur.getPlateauJoueur().getChampNoir() > 0 && chakra.isPiocheInSac()){
-                joueur.getActionPossible().getSwitchChakra().setPossible(true);
-                joueur.getActionPossible().getSwitchChakra().setQuoi(chakra.peutPrendreQuoi());
+            joueur.getActionPossible().getSwitchChakra().setPossible(false);
+            if (joueur.getPlateauJoueur().getChampNoir() > 0 && chakra.isPiocheInSac() && joueur.getPions_actions() > 0){
+                boolean place = false;
+                for(Integer pion : joueur.getPlateauJoueur().getChamps()[0]){
+                    if (pion == null){
+                        place = true;
+                    }
+                }
+                if (place){
+                    joueur.getActionPossible().getSwitchChakra().setQuoi(chakra.peutPrendreQuoi());
+                    for (int i = 0; i < 7; i++){
+                        if (joueur.getPlateauJoueur().getNbPeutPrendre()[i] == 0){
+                            joueur.getActionPossible().getSwitchChakra().getQuoi()[i] = false;
+                        }else{
+                            if (joueur.getActionPossible().getSwitchChakra().getQuoi()[i] == true){
+                                joueur.getActionPossible().getSwitchChakra().setPossible(true);
+                            }
+                        }
+                    }
+                }
             }
             try{
                 chakra.setPlateauCentraleSave(deepCopy(chakra.getPlateauCentrale()));
@@ -109,16 +154,30 @@ public class ChakraService {
 
     private ActionPossible calculActionPossible(Joueur joueur, Chakra chakra) {
         System.out.println("je passe la ok ? 1");
-        List<PossibiliteBouge> posInit = testChamp(joueur.getPlateauJoueur().getChampsLock(), joueur.getPlateauJoueur().getChamps(), 2, 3, new ArrayList<>());
-        ActionPossible result = ActionPossible.builder()
-            .tripleDescente(tripleDescenteCrea(posInit.get(0)))
-            .doubleMonte(doubleMonteCrea(posInit.get(4)))
-            .monteOuDescend(monteOuDescendCrea(posInit.get(2), posInit.get(3)))
-            .switchChakra(SwitchChakra.builder().possible(false).quoi(null).build())
-            .build();
-        result = lesDescenteCrea(result ,posInit, joueur.getPlateauJoueur().getChampsLock(), joueur.getPlateauJoueur().getChamps());
-        result = lesMonteCrea(result ,posInit, joueur.getPlateauJoueur().getChampsLock(), joueur.getPlateauJoueur().getChamps());
-        return result;
+        if (joueur.getPions_actions() == 0){
+            return ActionPossible.builder()
+                .deuxUneMonte(DeuxUneMonte.builder().possible(false).build())
+                .doubleEtUneDescente(DoubleEtUneDescente.builder().possible(false).build())
+                .doubleMonte(DoubleMonte.builder().possible(false).build())
+                .monteDescend(MonteDescend.builder().possible(false).build())
+                .monteOuDescend(MonteOuDescend.builder().possible(false).build())
+                .switchChakra(SwitchChakra.builder().possible(false).build())
+                .tripleDescente(TripleDescente.builder().possible(false).build())
+                .tripleUneDescente(TripleUneDescente.builder().possible(false).build())
+                .build();
+        }
+        else{
+            List<PossibiliteBouge> posInit = testChamp(joueur.getPlateauJoueur().getChampsLock(), joueur.getPlateauJoueur().getChamps(), 2, 3, new ArrayList<>());
+            ActionPossible result = ActionPossible.builder()
+                .tripleDescente(tripleDescenteCrea(posInit.get(0)))
+                .doubleMonte(doubleMonteCrea(posInit.get(4)))
+                .monteOuDescend(monteOuDescendCrea(posInit.get(2), posInit.get(3)))
+                .switchChakra(SwitchChakra.builder().possible(false).quoi(null).build())
+                .build();
+            result = lesDescenteCrea(result ,posInit, joueur.getPlateauJoueur().getChampsLock(), joueur.getPlateauJoueur().getChamps());
+            result = lesMonteCrea(result ,posInit, joueur.getPlateauJoueur().getChampsLock(), joueur.getPlateauJoueur().getChamps());
+            return result;
+        }
     }
 
     private ActionPossible lesMonteCrea(ActionPossible result, List<PossibiliteBouge> posInit, boolean[] champsLock, Integer[][] champs) {
@@ -662,7 +721,7 @@ public class ChakraService {
             System.out.println("sortie 0");
             return convert(salon, name);
         }
-        if (!joueur.isAmoi()){
+        if (!joueur.isAmoi() || joueur.getActionsFaitesTour() != 0 || joueur.isMedite() || joueur.getActionChoisi() != -1){
             System.out.println("sortie 1");
             return convert(salon, name);
         }
@@ -797,6 +856,7 @@ public class ChakraService {
             joueur.setActionChoisi(-1);
             joueur.setPionJouerDepart(new ArrayList<>());
             joueur.setPionJouerArriver(new ArrayList<>());
+            joueur.setMedite(false);
             int cb = 0;
             for (int i = 0; i < 7; i++){
                 if (joueur.getPlateauJoueur().getChampsLock()[i]){
@@ -810,7 +870,8 @@ public class ChakraService {
             int qui = chakra.getOu().get(name);
             if (qui == chakra.getListJoueurs().size()-1){
                 if (chakra.isLastTour()){
-                    // TODO revenir au salon et le preparer ou alors le faire cote controller
+                    salon.getSalon().init();
+                    listSalonChakra.remove(userService.getSalonIdByUsername(name));
                     return convert(salon, name, true);
                 }
                 qui = -1; // car il y a le plus un juste apres
@@ -819,13 +880,31 @@ public class ChakraService {
             joueur = chakra.getListJoueurs().get(qui);
             if (joueur.getActionPossible() != null){
                 joueur.setAmoi(true);
-                if (joueur.getPlateauJoueur().getChampNoir() > 0 && chakra.isPiocheInSac()){
-                    joueur.getActionPossible().getSwitchChakra().setPossible(true);
-                    joueur.getActionPossible().getSwitchChakra().setQuoi(chakra.peutPrendreQuoi());
-                    joueur.setActionChoisi(-1);
-                    joueur.setPionJouerDepart(new ArrayList<>());
-                    joueur.setPionJouerArriver(new ArrayList<>());
+                joueur.setMedite(false);
+                joueur.getActionPossible().getSwitchChakra().setPossible(false);
+                if (joueur.getPlateauJoueur().getChampNoir() > 0 && chakra.isPiocheInSac() && joueur.getPions_actions() > 0){
+                    boolean place = false;
+                    for(Integer pion : joueur.getPlateauJoueur().getChamps()[0]){
+                        if (pion == null){
+                            place = true;
+                        }
+                    }
+                    if (place){
+                        joueur.getActionPossible().getSwitchChakra().setQuoi(chakra.peutPrendreQuoi());
+                        for (int i = 0; i < 7; i++){
+                            if (joueur.getPlateauJoueur().getNbPeutPrendre()[i] == 0){
+                                joueur.getActionPossible().getSwitchChakra().getQuoi()[i] = false;
+                            }else{
+                                if (joueur.getActionPossible().getSwitchChakra().getQuoi()[i] == true){
+                                    joueur.getActionPossible().getSwitchChakra().setPossible(true);
+                                }
+                            }
+                        }
+                    }
                 }
+                joueur.setActionChoisi(-1);
+                joueur.setPionJouerDepart(new ArrayList<>());
+                joueur.setPionJouerArriver(new ArrayList<>());
             }else{
                 joueur.setAlui(true);
             }
@@ -850,9 +929,9 @@ public class ChakraService {
     public ChakraSend setActionJoueur(int action, String name) {
         SalonChakra salon = getSalon(userService.getSalonIdByUsername(name));
         Joueur joueur = salon.getChakra().getListJoueurs().get(salon.getChakra().getOu().get(name));
-        if (joueur.isAmoi()){
+        if (joueur.isAmoi() && joueur.getActionsFaitesTour() == 0){
             if(action >= 0 && action <= 7){
-                if (!joueur.getPlateauJoueur().getActions()[action] && joueur.getPions_actions() > 0){
+                if (!joueur.getPlateauJoueur().getActions()[action] && joueur.getPions_actions() > 0 && joueur.canAction(action)){
                     System.out.println(action);
                     joueur.setActionChoisi(action);
                     joueur.setPions_actions(joueur.getPions_actions() - 1);
@@ -978,7 +1057,7 @@ public class ChakraService {
                 joueur.getPionJouerArriver().add(new ArrayList<>(bougePionRequest.getVaLa()));
                 joueur.getPionJouerDepart().add(new ArrayList<>(bougePionRequest.getPion()));
                 if (joueur.getPionJouerDepart().size() == 1){
-                    if (pasDeCombien == 1){
+                    if (pasDeCombien == -1){
                         joueur.getActionPossible().getMonteDescend().setDescendMonte(null);
                         joueur.bougePion(bougePionRequest.getPion().get(0), bougePionRequest.getPion().get(1), bougePionRequest.getVaLa().get(0), bougePionRequest.getVaLa().get(1));
                     }else{
@@ -1002,6 +1081,63 @@ public class ChakraService {
                     joueur.setAttenteValide(true);
                 }
             }
+        }
+        return convert(salon, name);
+    }
+
+    public ChakraSend pionSC(SelectPionSCRequest selectPionSCRequest, String name) {
+        SalonChakra salon = listSalonChakra.get(userService.getSalonIdByUsername(name));
+        Joueur joueur = salon.getChakra().getListJoueurs().get(salon.getChakra().getOu().get(name));
+        if (selectPionSCRequest.getPion() >=0 && selectPionSCRequest.getPion() < 8 && joueur.isAmoi()){
+            if (joueur.getActionPossible().getSwitchChakra().getQuoi()[selectPionSCRequest.getPion()] && joueur.getActionPossible().getSwitchChakra().isPossible() && joueur.getActionChoisi() == 7){
+                int position = -1;
+                for (int i = 0; i < 3; i++){
+                    if (joueur.getPlateauJoueur().getChamps()[0][1] == null && position == -1){
+                        position = i;
+                    }
+                }
+                if (position != -1){
+                    salon.getChakra().retireSac(selectPionSCRequest.getPion());
+                    joueur.getPlateauJoueur().getChamps()[0][position] = selectPionSCRequest.getPion();
+                    joueur.getPlateauJoueur().getNbPeutPrendre()[selectPionSCRequest.getPion()] += -1;
+                    joueur.getPlateauJoueur().setChampNoir(joueur.getPlateauJoueur().getChampNoir() - 1);
+                    joueur.setAttenteValide(true);
+                }
+            }
+        }
+        return convert(salon, name);
+    }
+
+    public ChakraSend selectMedite(String name) {
+        SalonChakra salon = listSalonChakra.get(userService.getSalonIdByUsername(name));
+        Joueur joueur = salon.getChakra().getListJoueurs().get(salon.getChakra().getOu().get(name));
+        if (joueur.getActionsFaitesTour() == 0 && joueur.isAmoi()){
+            joueur.setActionsFaitesTour(1);
+            joueur.setMedite(true);
+            for (int i = 0; i < 8; i++){
+                if (joueur.getPlateauJoueur().getActions()[i]){
+                    joueur.getPlateauJoueur().getActions()[i] = false;
+                    joueur.setPions_actions(joueur.getPions_actions() + 1);
+                }
+            }
+            for (int i = 0; i < 7; i++){
+                if (joueur.getPionsVu()[i] == 0){
+                    return convert(salon, name);
+                }
+            }
+            joueur.setAttenteValide(true);
+            return valideAction(name);
+        }
+        return convert(salon, name);
+    }
+
+    public ChakraSend voirLui(VoirLuiRequest voirLuiRequest, String name) {
+        SalonChakra salon = listSalonChakra.get(userService.getSalonIdByUsername(name));
+        Joueur joueur = salon.getChakra().getListJoueurs().get(salon.getChakra().getOu().get(name));
+        if (joueur.getActionsFaitesTour() == 1 && joueur.isAmoi() && joueur.isMedite()){
+            joueur.getPionsVu()[voirLuiRequest.getPion()] = salon.getChakra().getPlateauCentrale().getPoints().get(voirLuiRequest.getPion());
+            joueur.setAttenteValide(true);
+            return valideAction(name);
         }
         return convert(salon, name);
     }

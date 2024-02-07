@@ -14,5 +14,6 @@ public class ChakraSendAll {
     private final Integer[][] pionsCentral;
     private final List<JoueurSend> listJoueurs;
     private final boolean fini;
+    private final List<JoueurScore> resultat;
 
 }

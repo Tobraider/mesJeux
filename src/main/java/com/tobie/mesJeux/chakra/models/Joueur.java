@@ -24,6 +24,7 @@ public class Joueur implements java.io.Serializable {
     private int actionChoisi;
     private List<List<Integer>> pionJouerDepart;
     private List<List<Integer>> pionJouerArriver;
+    private boolean medite;
 
     public void bougePion(int champDepart, int placeDepart, int champArriver, int placeArriver){
         if (champArriver == 8){
@@ -56,6 +57,28 @@ public class Joueur implements java.io.Serializable {
                     }
                 }
             }
+        }
+    }
+
+    public boolean canAction(int action) {
+        if (action == 0){
+            return actionPossible.getTripleDescente().isPossible();
+        }else if (action == 1){
+            return actionPossible.getTripleUneDescente().isPossible();
+        }else if (action == 2){
+            return actionPossible.getDoubleEtUneDescente().isPossible();
+        }else if (action == 3){
+            return actionPossible.getDoubleMonte().isPossible();
+        }else if (action == 4){
+            return actionPossible.getDeuxUneMonte().isPossible();
+        }else if (action == 5){
+            return actionPossible.getMonteDescend().isPossible();
+        }else if (action == 6){
+            return actionPossible.getMonteOuDescend().isPossible();
+        }else if (action == 7){
+            return actionPossible.getSwitchChakra().isPossible();
+        }else{
+            return false;
         }
     }
 

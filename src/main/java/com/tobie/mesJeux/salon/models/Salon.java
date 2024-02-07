@@ -2,6 +2,8 @@ package com.tobie.mesJeux.salon.models;
 
 import java.util.List;
 
+import com.tobie.mesJeux.chakra.models.Chakra;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -53,6 +55,12 @@ public class Salon {
 
     public void joueurConnect(String username){
         jeu.joueurConnect(username);
+    }
+
+    public void init(){
+        jeu = new Chakra();
+        canJoin = true;
+        start = false;
     }
 
 }
