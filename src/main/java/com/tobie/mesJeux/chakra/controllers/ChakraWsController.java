@@ -36,10 +36,12 @@ public class ChakraWsController {
         // simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon);
         ChakraSend salonNew = chakraService.etatGame(salon.getId());
         if (salonNew != null){
-            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salonNew.getId(), salonNew.getChakraSendAll());
-            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salonNew.getId()+"/"+user.getName(), salonNew.getJoueur());
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salonNew.getId()+"/chakra", salonNew.getChakraSendAll());
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salonNew.getId()+"/"+salonNew.getJoueur().getUsername(), salonNew.getJoueur());
+            Joueur joueur = chakraService.getJoueur(user.getName());
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salonNew.getId()+"/"+joueur.getUsername(), joueur);
         }else{
-            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
             simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+user.getName(), salon.getJoueur());
         }
     }
@@ -47,53 +49,60 @@ public class ChakraWsController {
     @MessageMapping("/chakra/placePions")
     public void placePions(@Payload PlacePionsRequest request, Principal user){
         ChakraSend salon = chakraService.placePions(request, user.getName());
-        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
+        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
         simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+user.getName(), salon.getJoueur());
     }
 
     @MessageMapping("/chakra/annuleTour")
     public void annuleTour(@Payload String request, Principal user){
         ChakraSend salon = chakraService.annuleAction(user.getName());
-        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
+        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
         simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+user.getName(), salon.getJoueur());
     }
 
     @MessageMapping("/chakra/valideTour")
     public void valideTour(@Payload String request, Principal user){
         ChakraSend salon = chakraService.valideAction(user.getName());
-        Joueur joueur;
-        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
-        if (!salon.getJoueur().getUsername().equals(user.getName())){
-            joueur = chakraService.getJoueur(user.getName());
-            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+joueur.getUsername(), joueur);
-        }
-        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+salon.getJoueur().getUsername(), salon.getJoueur());
-        joueur = chakraService.setActionPossible(user.getName());
-        if(joueur.isAmoi()){
-            System.out.println("je passe la au moins");
-            System.out.println(joueur);
-            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+joueur.getUsername(), joueur);
+        if (salon.getChakraSendAll().isFini()){
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
+            for(Joueur joueur : salon.getJoueurs()){
+                simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+joueur.getUsername(), joueur);
+            }
+        }else{
+            Joueur joueur;
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
+            if (!salon.getJoueur().getUsername().equals(user.getName())){
+                joueur = chakraService.getJoueur(user.getName());
+                simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+joueur.getUsername(), joueur);
+            }
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+salon.getJoueur().getUsername(), salon.getJoueur());
+            joueur = chakraService.setActionPossible(user.getName());
+            if(joueur.isAmoi()){
+                System.out.println("je passe la au moins");
+                System.out.println(joueur);
+                simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+joueur.getUsername(), joueur);
+            }
         }
     }
 
     @MessageMapping("/chakra/choixAction")
     public void choixAction(@Payload ChoixActionRequest choixActionRequest, Principal user){
         ChakraSend salon = chakraService.setActionJoueur(choixActionRequest.getAction(), user.getName());
-        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
+        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
         simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+user.getName(), salon.getJoueur());
     }
 
     @MessageMapping("/chakra/bougePion")
     public void bougePion(@Payload BougePionRequest bougePionRequest, Principal user){
         ChakraSend salon = chakraService.bougePion(bougePionRequest, user.getName());
-        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
+        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
         simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+user.getName(), salon.getJoueur());
     }
 
     @MessageMapping("/chakra/selectPionSC")
     public void selectPionSC(@Payload SelectPionSCRequest selectPionSCRequest, Principal user){
         ChakraSend salon = chakraService.pionSC(selectPionSCRequest, user.getName());
-        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
+        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
         simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+user.getName(), salon.getJoueur());
     }
 
@@ -101,11 +110,11 @@ public class ChakraWsController {
     public void medite(@Payload String request, Principal user){
         ChakraSend salon = chakraService.selectMedite(user.getName());
         if (salon.getJoueur().getUsername() == user.getName() && salon.getJoueur().getActionPossible() != null){
-            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
             simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+user.getName(), salon.getJoueur());
         }else{
             Joueur joueur;
-            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
             if (!salon.getJoueur().getUsername().equals(user.getName())){
                 joueur = chakraService.getJoueur(user.getName());
                 simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+joueur.getUsername(), joueur);
@@ -124,11 +133,11 @@ public class ChakraWsController {
     public void voirLui(@Payload VoirLuiRequest voirLuiRequest, Principal user){
         ChakraSend salon = chakraService.voirLui(voirLuiRequest, user.getName());
         if (salon.getJoueur().getUsername() == user.getName() && salon.getJoueur().getActionPossible() != null){
-            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
             simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+user.getName(), salon.getJoueur());
         }else{
             Joueur joueur;
-            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon.getChakraSendAll());
+            simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/chakra", salon.getChakraSendAll());
             if (!salon.getJoueur().getUsername().equals(user.getName())){
                 joueur = chakraService.getJoueur(user.getName());
                 simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId()+"/"+joueur.getUsername(), joueur);
@@ -142,5 +151,4 @@ public class ChakraWsController {
             }
         }
     }
-
 }

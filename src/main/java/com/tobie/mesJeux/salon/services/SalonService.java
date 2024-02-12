@@ -39,7 +39,7 @@ public class SalonService {
         }
         salonsEnCours.add(randomValue);
         String idSalon = Integer.toString(randomValue);
-        listSalon.put(idSalon, Salon.builder().id(idSalon).jeu(new Chakra()).listeJoueur(new ArrayList<String>()).canJoin(true).start(false).build());
+        listSalon.put(idSalon, Salon.builder().id(idSalon).jeu(new Chakra()).listeJoueur(new ArrayList<String>()).canJoin(true).start(false).connect(new ArrayList<>()).connected(new ArrayList<>()).seReco(new ArrayList<>()).build());
         return ResponseId.builder().id(idSalon).build();
     }
 
@@ -51,6 +51,8 @@ public class SalonService {
             .jeu(new Jeu(jeu.getName(), jeu.getImage(), jeu.getNombreJoueur(), jeu.getNombreJoueurMin(), jeu.getNombreJoueurMax(), jeu.getTempsMoyen(), jeu.getListJoueurJoue()))
             .chefUsername(salon.getChefUsername())
             .start(salon.isStart())
+            .connect(salon.getConnect())
+            .connected(salon.getConnected())
             .build();
     }
 
@@ -68,7 +70,7 @@ public class SalonService {
         System.out.println(listSalon.get(idSalon));
         System.out.println(listSalon.get(idSalon).getListeJoueur());
         System.out.println(listSalon.get(idSalon).getListeJoueur().contains(username));
-        if(!listSalon.get(idSalon).getListeJoueur().contains(username)){
+        if(!listSalon.get(idSalon).getListeJoueur().contains(username) || listSalon.get(idSalon).getSeReco().contains(username)){
             System.out.println("je suis passer par la add joueur");
             listSalon.get(idSalon).addListeJoueur(username);
             System.out.println("je suis passer par la add joueur encore");
@@ -88,11 +90,25 @@ public class SalonService {
         if (listSalon.containsKey(salonId)){
             Salon salon = listSalon.get(salonId);
             if (salon.isStart()){
-                return convert(salon);
+                boolean salonVide = false;
+                if (salon.getJeu().getName() == "chakra"){
+                    salonVide = chakraService.joueurDeco(username, salonId);
+                }
+                if(salonVide){
+                    salonsEnCours.remove(Integer.parseInt(salonId));
+                    listSalon.remove(salonId);
+                }else{
+                    return convert(salon);
+                }
             }
             if (salon.getListeJoueur().contains(username)){
                 if (salon.removeJoueur(username)){
-                    return convert(salon);
+                    if (salon.getListeJoueur().size() > 0){
+                        return convert(salon);
+                    }else{
+                        salonsEnCours.remove(Integer.parseInt(salonId));
+                        listSalon.remove(salonId);
+                    }
                 }
             }
         }
@@ -123,6 +139,7 @@ public class SalonService {
 
     public boolean isOkSubscribe(String username, String channelId) {
         Salon salon = listSalon.get(channelId);
+        System.out.println(salon);
         if (salon.getListeJoueur().contains(username)){
             return true;
         }
@@ -137,6 +154,11 @@ public class SalonService {
     public SalonSend startGame(String username) {
         Salon salon = listSalon.get(userService.getSalonIdByUsername(username));
         if (salon.getChefUsername().equals(username)){
+            for (String joueur : salon.getJeu().getListJoueurJoue()){
+                if (salon.getConnected().contains(joueur)){
+                    return convert(salon);
+                }
+            }
             salon.startGame();
         }
         if (salon.getJeu().getName().equals("chakra")){
@@ -146,9 +168,30 @@ public class SalonService {
     }
 
     public boolean joueurIn(String username, String salonID) {
+        System.out.println(username);
+        System.out.println(salonID);
+        System.out.println(listSalon);
+        System.out.println(listSalon.get(salonID));
         if (salonID == null){
             return true;
         }
         return listSalon.get(salonID).getListeJoueur().contains(username);
+    }
+
+    public boolean reco(String name) {
+        Salon salon = listSalon.get(userService.getSalonIdByUsername(name));
+        if (salon.getConnected().contains(name) && !salon.getSeReco().contains(name)){
+            salon.addSeReco(name);
+            return true;
+        }
+        return false;
+    }
+
+    public String getSalonIdUser(String name) {
+        return listSalon.get(userService.getSalonIdByUsername(name)).getId();
+    }
+
+    public boolean salonExist(String salonId) {
+        return listSalon.keySet().contains(salonId);
     }
 }

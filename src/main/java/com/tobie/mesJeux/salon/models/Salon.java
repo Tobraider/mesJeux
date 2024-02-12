@@ -1,5 +1,6 @@
 package com.tobie.mesJeux.salon.models;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.tobie.mesJeux.chakra.models.Chakra;
@@ -15,6 +16,9 @@ public class Salon {
     
     private String id;
     private List<String> listeJoueur;
+    private List<String> connect;
+    private List<String> connected;
+    private List<String> seReco;
     private Jeu jeu;
     private String chefUsername;
     private boolean canJoin;
@@ -24,13 +28,35 @@ public class Salon {
         if (listeJoueur.isEmpty()){
             chefUsername = joueur;
         }
-        listeJoueur.add(joueur);
+        System.out.println("je passe la c'est ok");
+        System.out.println(seReco);
+        if (!seReco.contains(joueur)){
+            System.out.println("je passe la c'est ok");
+            listeJoueur.add(joueur);
+        }else{
+            connected.remove(joueur);
+            seReco.remove(joueur);
+        }
+        System.out.println("je passe la c'est ok aussi");
+        connect.add(joueur);
     }
 
     public boolean removeJoueur(String username) {
-        if (listeJoueur.remove(username)){
-            jeu.removeListJoueurJoue(username);
-            return true;
+        if (!seReco.contains(username)){
+            if (listeJoueur.remove(username)){
+                if (chefUsername.equals(username)){
+                    if (!listeJoueur.isEmpty()){
+                        chefUsername = listeJoueur.get(0);
+                    }
+                }
+                jeu.removeListJoueurJoue(username);
+                if (connected.contains(username)){
+                    connected.remove(username);
+                }else{
+                    connect.remove(username);
+                }
+                return true;
+            }
         }
         return false;
     }
@@ -61,6 +87,12 @@ public class Salon {
         jeu = new Chakra();
         canJoin = true;
         start = false;
+        connected = new ArrayList<>(listeJoueur);
+        connect = new ArrayList<>();
+    }
+
+    public void addSeReco(String name) {
+        seReco.add(name);
     }
 
 }

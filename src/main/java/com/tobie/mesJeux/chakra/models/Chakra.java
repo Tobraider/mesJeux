@@ -184,7 +184,9 @@ public class Chakra extends Jeu {
 
     @Override
     public void joueurConnect(String username) {
-        listJoueurs.get(ou.get(username)).setConnect(true);
+        if(ou.keySet().contains(username)){
+            listJoueurs.get(ou.get(username)).setConnect(true);
+        }
     }
 
     public boolean[] peutPrendreQuoi() {

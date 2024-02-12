@@ -48,6 +48,9 @@ public class Joueur implements java.io.Serializable {
                             lock = false;
                         }
                     }
+                    else{
+                        lock = false;
+                    }
                 }
                 plateauJoueur.getChampsLock()[champArriver - 1] = lock;
                 if (lock){
@@ -80,6 +83,25 @@ public class Joueur implements java.io.Serializable {
         }else{
             return false;
         }
+    }
+
+    public void setPionsVu(List<Integer> pionVuCentrale){
+        for (int i = 0; i < 7; i++){
+            pionsVu[i] = pionVuCentrale.get(i);
+        }
+    }
+
+    public int getNombreChampBasComplet() {
+        boolean fini = false;
+        int resultat = 0;
+        for (int i = 6; i > -1 && !fini; i--){
+            if (plateauJoueur.getChampsLock()[i]){
+                resultat += 1;
+            }else{
+                fini = true;
+            }
+        }
+        return resultat;
     }
 
 }

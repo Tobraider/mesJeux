@@ -8,6 +8,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 
 import com.tobie.mesJeux.salon.models.ChangeJoueurJoueRequest;
+import com.tobie.mesJeux.salon.models.DecoToiRequest;
 // import com.tobie.mesJeux.models.User;
 import com.tobie.mesJeux.salon.models.SalonSend;
 import com.tobie.mesJeux.salon.models.changeNombreJoueursRequest;
@@ -49,6 +50,12 @@ public class SalonWsController {
         System.out.println("je passe la");
         SalonSend salon = salonService.startGame(principal.getName());
         simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon);
+    }
+
+    @MessageMapping("/salon/seRecoSalon")
+    public void seRecoSalon(@Payload String request, Principal user){
+        System.out.println("/ws/games/salon/"+salonService.getSalonIdUser(user.getName())+"/"+user.getName());
+        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salonService.getSalonIdUser(user.getName())+"/"+user.getName(), new DecoToiRequest(salonService.reco(user.getName())));
     }
 
 }

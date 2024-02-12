@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
 public class InApplicationController {
     
     @GetMapping("/")
-    public ResponseEntity<String> sayHello(){
-        return ResponseEntity.ok("Hello from secured endpoint");
+    public ResponseEntity<String> checkConnect(){
+        return ResponseEntity.ok("");
     }
 }

@@ -61,7 +61,9 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
             System.out.println("ICI AUSSI C'EST BON");
             if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
                 if (accessor.getDestination().substring(0, 16).equals("/ws/games/salon/")){
+                    System.out.println("ok la j'en sais plus");
                     if (!salonService.isOkSubscribe(username, accessor.getDestination().substring(16, 22))){
+                        System.out.println("et forcement");
                         throw new RuntimeException("Impossible subscribe channel for" + username);
                     }
                 }

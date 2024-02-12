@@ -15,6 +15,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import org.springframework.stereotype.Service;
 
+import com.tobie.mesJeux.models.TokenJoueur;
 import com.tobie.mesJeux.salon.services.SalonService;
 
 import io.jsonwebtoken.Claims;
@@ -31,6 +32,8 @@ public class JwtService {
 
     private final String SALON_ID_CLAIM = "salon";
 
+    private final Map<String, TokenJoueur> listToken;
+
     @Autowired
     private final SalonService salonService;
 
@@ -44,6 +47,7 @@ public class JwtService {
         }
         this.privateKey = keyPair.getPrivate();
         this.publicKey = keyPair.getPublic();
+        this.listToken = new HashMap<>();
     }
 
     public static KeyPair generateRsaKeyPair(int keySize) throws NoSuchAlgorithmException {
@@ -54,6 +58,7 @@ public class JwtService {
     
 
     public String extractUsername(String token) {
+        System.out.println("ici ca bug");
         return extractClaim(token, Claims::getSubject);
     }
 
@@ -67,28 +72,59 @@ public class JwtService {
     }
 
     public String generateToken(Map<String, Object> extraClaims, UserDetails userDetails){
-        return Jwts.builder()
-                .subject(userDetails.getUsername())
-                .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60))
-                .signWith(privateKey)
-                .compact();
+        String token = Jwts.builder()
+            .subject(userDetails.getUsername())
+            .issuedAt(new Date(System.currentTimeMillis()))
+            .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 30))
+            .signWith(privateKey)
+            .compact();
+        if (listToken.keySet().contains(userDetails.getUsername())){
+            listToken.get(userDetails.getUsername()).setTokenUser(token);
+        }else{
+            listToken.put(userDetails.getUsername(), TokenJoueur.builder().tokenUser(token).tokenSalon("").build());
+        }
+        return token;
     }
 
     public String generateTokenSalon(UserDetails userDetails, String salonId){
-        return Jwts.builder()
-                .subject(userDetails.getUsername())
-                .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24))
-                .signWith(privateKey)
-                .claim(SALON_ID_CLAIM, salonId)
-                .compact();
+        if (salonService.salonExist(salonId)){
+            String token = Jwts.builder()
+            .subject(userDetails.getUsername())
+            .issuedAt(new Date(System.currentTimeMillis()))
+            .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 3))
+            .signWith(privateKey)
+            .claim(SALON_ID_CLAIM, salonId)
+            .compact();
+            if (listToken.keySet().contains(userDetails.getUsername())){
+                listToken.get(userDetails.getUsername()).setTokenSalon(token);
+            }else{
+                listToken.put(userDetails.getUsername(), TokenJoueur.builder().tokenSalon(token).tokenUser("").build());
+            }
+            return token;
+        }
+        return null;
+    }
+
+    public String generateTokenByTwoToken(String tokenUser, String tokenSalon, UserDetails userDetails){
+        System.out.println("je passe dans la fonction");
+        final String username = extractUsername(tokenSalon);
+        TokenJoueur tokenJoueur = listToken.get(username);
+        if (tokenJoueur.getTokenUser().equals(tokenUser) && tokenJoueur.getTokenSalon().equals(tokenSalon)){
+            listToken.get(username).setTokenSalon("");
+            return generateToken(userDetails);
+        }else{
+            listToken.remove(username);
+        }
+        return null;
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails){
         final String username = extractUsername(token);
         final String salonID = extractSalonID(token);
-        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token) && salonService.joueurIn(username, salonID);
+        System.out.println(listToken.get(username));
+        System.out.println(token);
+        System.out.println((listToken.get(username).getTokenUser().equals(token) || listToken.get(username).getTokenSalon().equals(token)));
+        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token) && salonService.joueurIn(username, salonID) && (listToken.get(username).getTokenUser().equals(token) || listToken.get(username).getTokenSalon().equals(token));
     }
 
     private String extractSalonID(String token) {
@@ -104,8 +140,6 @@ public class JwtService {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    
-
     private Claims extractAllClaims(String token){
         return Jwts
             .parser()
@@ -113,6 +147,15 @@ public class JwtService {
             .build()
             .parseSignedClaims(token)
             .getPayload();
+    }
+
+    public void disconnect(String username, String token) {
+        System.out.println(listToken);
+        TokenJoueur tokenJoueur = listToken.get(username);
+        if(tokenJoueur.getTokenSalon().equals(token) || tokenJoueur.getTokenUser().equals(token)){
+            listToken.remove(username);
+        }
+        System.out.println(listToken);
     }
 
 }

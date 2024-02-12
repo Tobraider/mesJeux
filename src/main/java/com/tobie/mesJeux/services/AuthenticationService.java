@@ -11,7 +11,9 @@ import com.tobie.mesJeux.configuration.JwtService;
 import com.tobie.mesJeux.models.AuthenticationRequest;
 import com.tobie.mesJeux.models.AuthenticationRequestSalon;
 import com.tobie.mesJeux.models.AuthenticationResponse;
+import com.tobie.mesJeux.models.DisconnectRequest;
 import com.tobie.mesJeux.models.Role;
+import com.tobie.mesJeux.models.TokenByTwoTokenRequest;
 import com.tobie.mesJeux.models.User;
 import com.tobie.mesJeux.repositorys.UserRepository;
 
@@ -60,7 +62,17 @@ public class AuthenticationService {
 
     public String createTokenSalon(AuthenticationRequestSalon request) {
         User user = repository.findById(request.getUsername()).orElseThrow();
+        System.out.println(request);
         return jwtService.generateTokenSalon(user, request.getSalonID());
     }
+
+    public String createTokenByTwoToken(TokenByTwoTokenRequest request) {
+        User user = repository.findById(jwtService.extractUsername(request.getTokenSalon())).orElseThrow();
+        return jwtService.generateTokenByTwoToken(request.getTokenUser(), request.getTokenSalon(), user);
+    }
+
+	public void disconnect(DisconnectRequest disconnectRequest) {
+		jwtService.disconnect(disconnectRequest.getUsername(), disconnectRequest.getToken());
+	}
 
 }
