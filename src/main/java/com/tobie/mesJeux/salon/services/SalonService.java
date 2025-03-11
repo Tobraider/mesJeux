@@ -13,6 +13,7 @@ import com.tobie.mesJeux.salon.models.Jeu;
 import com.tobie.mesJeux.salon.models.ResponseId;
 import com.tobie.mesJeux.salon.models.Salon;
 import com.tobie.mesJeux.salon.models.SalonSend;
+import com.tobie.mesJeux.salon.models.changeJeuRequest;
 import com.tobie.mesJeux.salon.models.changeNombreJoueursRequest;
 import com.tobie.mesJeux.services.UserService;
 
@@ -125,6 +126,14 @@ public class SalonService {
             salon.changeListJoueurJoue(request.getPosition(), null);
         }
         System.out.println(salon);
+        return convert(salon);
+    }
+
+    public SalonSend changeJeu(String username, changeJeuRequest request){
+        Salon salon = listSalon.get(userService.getSalonIdByUsername(username));
+        if (salon.getChefUsername().equals(username)){
+            salon.changeJeu(request.getAjoutIndex());
+        }
         return convert(salon);
     }
 

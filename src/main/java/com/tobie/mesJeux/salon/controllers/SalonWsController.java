@@ -12,6 +12,8 @@ import com.tobie.mesJeux.salon.models.DecoToiRequest;
 // import com.tobie.mesJeux.models.User;
 import com.tobie.mesJeux.salon.models.SalonSend;
 import com.tobie.mesJeux.salon.models.changeNombreJoueursRequest;
+import com.tobie.mesJeux.salon.models.changeJeuRequest;
+
 import com.tobie.mesJeux.salon.services.SalonService;
 
 import lombok.RequiredArgsConstructor;
@@ -56,6 +58,12 @@ public class SalonWsController {
     public void seRecoSalon(@Payload String request, Principal user){
         System.out.println("/ws/games/salon/"+salonService.getSalonIdUser(user.getName())+"/"+user.getName());
         simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salonService.getSalonIdUser(user.getName())+"/"+user.getName(), new DecoToiRequest(salonService.reco(user.getName())));
+    }
+
+    @MessageMapping("/salon/changeJeu")
+    public void changeJeu(@Payload changeJeuRequest request, Principal principal){
+        SalonSend salon = salonService.changeJeu(principal.getName(), request);
+        simpMessagingTemplate.convertAndSend("/ws/games/salon/"+salon.getId(), salon);
     }
 
 }

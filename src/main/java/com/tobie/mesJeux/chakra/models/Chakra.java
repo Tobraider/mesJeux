@@ -43,6 +43,20 @@ public class Chakra extends Jeu {
         joueurSave = new Joueur(null, 0, null, false, null, false, null, false, 0, false, -1, null, null, false);
     }
 
+    public Chakra(int nombreJoueur, List<String> listJoueurJoue) {
+        super("chakra", "/img/chakra/gameBox.png", nombreJoueur, 1, 4, "30 minutes", listJoueurJoue);
+        sac = new ArrayList<Integer>();
+        piocheInSac = true;
+        plateauCentrale = new PlateauCentrale(null, null);
+        listJoueurs = new ArrayList<Joueur>();
+        random = new Random();
+        ou = new HashMap<String, Integer>();
+        nombreRestant = new int[7];
+        lastTour = false;
+        plateauCentraleSave = new PlateauCentrale(null, null);
+        joueurSave = new Joueur(null, 0, null, false, null, false, null, false, 0, false, -1, null, null, false);
+    }
+
     public Chakra(List<Integer> sac, boolean piocheInSac ,PlateauCentrale plateauCentrale, List<Joueur> listJoueurs, Map<String, Integer> ou, int[] nombreRestant, boolean gameStart, PlateauCentrale plateauCentraleSave, Joueur joueurSave, boolean lastTour, Random random) {
         super("chakra", "/img/chakra/gameBox.png", 4, 1, 4, "30 minutes", new ArrayList<String>(){{add(null); add(null); add(null); add(null);}});
         this.sac = sac;

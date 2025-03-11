@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.tobie.mesJeux.chakra.models.Chakra;
+import com.tobie.mesJeux.santiago.models.Santiago;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,6 +24,8 @@ public class Salon {
     private String chefUsername;
     private boolean canJoin;
     private boolean start;
+    private int indexJeu;
+    final int nombreDeJeu = 2; 
 
     public void addListeJoueur(String joueur) {
         if (listeJoueur.isEmpty()){
@@ -93,6 +96,30 @@ public class Salon {
 
     public void addSeReco(String name) {
         seReco.add(name);
+    }
+
+    public void changeJeu(int indexAjout){
+        indexJeu += indexAjout;
+        if (indexJeu == -1){
+            indexJeu = nombreDeJeu - 1;
+        }else if (indexJeu == nombreDeJeu){
+            indexJeu = 0;
+        }
+        if (indexJeu == 0){
+            // CHAKRA
+            if (jeu.getNombreJoueur() <= 4){
+                jeu = new Chakra(jeu.getNombreJoueur(), jeu.getListJoueurJoue());
+            }else{
+                jeu = new Chakra();
+            }
+        }else if (indexJeu == 1){
+            // SANTIAGO
+            if ((jeu.getNombreJoueur() <= 5) && (jeu.getNombreJoueur() >= 3)){
+                jeu = new Santiago(jeu.getNombreJoueur(), jeu.getListJoueurJoue());
+            }else{
+                jeu = new Santiago();
+            }
+        }
     }
 
 }
