@@ -44,6 +44,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws/connect").setAllowedOrigins("http://localhost:4321").withSockJS();
+        // registry.addEndpoint("/ws/connect").setAllowedOrigins("http://25.59.231.225:4321").withSockJS();
     }
 
     @Override

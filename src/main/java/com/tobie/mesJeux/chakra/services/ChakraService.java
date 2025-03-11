@@ -1135,7 +1135,7 @@ public class ChakraService {
             if (joueur.getActionPossible().getSwitchChakra().getQuoi()[selectPionSCRequest.getPion()] && joueur.getActionPossible().getSwitchChakra().isPossible() && joueur.getActionChoisi() == 7){
                 int position = -1;
                 for (int i = 0; i < 3; i++){
-                    if (joueur.getPlateauJoueur().getChamps()[0][1] == null && position == -1){
+                    if (joueur.getPlateauJoueur().getChamps()[0][i] == null && position == -1){
                         position = i;
                     }
                 }

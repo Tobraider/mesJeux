@@ -54,7 +54,6 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
                 System.out.println("la4");
                 throw new RuntimeException("Invalid token");
             }
-            // TODO check le token s'il faut le renew ou pas
             System.out.println("je passe la");
             accessor.setUser(new UsernamePasswordAuthenticationToken(username, null, userDetails.getAuthorities()));
             // System.out.println(accessor);
@@ -84,11 +83,11 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);
         
         if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
-            // TODO check si avec les nouveau subscribe c'est toujours ok
             System.out.println("je suis dans le post la");
             if (accessor.getDestination().substring(0, 16).equals("/ws/games/salon/")){
                 System.out.println("je suis passer par la");
                 jwt = accessor.getNativeHeader("Authorization").get(0).substring(7);
+                // TODO check si deja pas un user sur le channel de celui ci et le deconnecté si c'est le cas. Une connexion par channel joueur MAX !!!
                 salonService.addJoueurSalon(accessor.getDestination().substring(16, 22), jwtService.extractUsername(jwt), accessor.getSessionId());
                 System.out.println("je suis passer par la fin");
             }

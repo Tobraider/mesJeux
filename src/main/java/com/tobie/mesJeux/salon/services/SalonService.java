@@ -33,7 +33,6 @@ public class SalonService {
         while (nok) {
             randomValue = (int) (Math.random()*900000) + 100000;
             if (!salonsEnCours.contains(randomValue)){
-                // TODO faire un someone here
                 nok = false;
             }
         }
